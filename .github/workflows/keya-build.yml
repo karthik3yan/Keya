@@ -127,6 +127,8 @@ jobs:
           VSCODE_ARCH: ${{ env.VSCODE_ARCH }}
           ELECTRON_SKIP_BINARY_DOWNLOAD: 1
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+          # As in upstream's own CI builds: do not fetch the on-device speech runtime.
+          FOUNDRY_LOCAL_SKIP_INSTALL: 1
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download built-in extensions
@@ -145,6 +147,18 @@ jobs:
         run: |
           . build/azure-pipelines/win32/exec.ps1
           $ErrorActionPreference = "Stop"
+          # Packaging stamps version details into the native files and calls signtool.exe
+          # for that. It ships with the Windows SDK, which is not on PATH by default.
+          $kits = "${env:ProgramFiles(x86)}\Windows Kits\10\bin"
+          $signtool = Get-ChildItem $kits -Directory -Filter '10.*' -ErrorAction SilentlyContinue |
+            Sort-Object { [version]$_.Name } -Descending |
+            ForEach-Object { Join-Path $_.FullName 'x64\signtool.exe' } |
+            Where-Object { Test-Path $_ } |
+            Select-Object -First 1
+          if (-not $signtool) { throw "signtool.exe was not found under $kits." }
+          Write-Host "signtool: $signtool"
+          $env:PATH = "$(Split-Path $signtool -Parent);$env:PATH"
+
           $task = if ('${{ inputs.minify }}' -eq 'true') { 'vscode-win32-x64-min' } else { 'vscode-win32-x64' }
           exec { pnpm run gulp $task 2>&1 | Tee-Object -FilePath $env:KEYA_BUILD_LOG -Append }
         env:
