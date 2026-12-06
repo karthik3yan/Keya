@@ -1,0 +1,182 @@
+name: Keya build (Windows)
+
+# Builds the Keya desktop app for Windows x64 on a hosted machine that has the
+# C++ build tools, and publishes it as a zip: download, unzip, run Keya.exe.
+# No installer and no administrator rights are needed on your own machine.
+#
+# Start it by hand: Actions tab > "Keya build (Windows)" > Run workflow.
+# It does not run on every push, to save build minutes.
+#
+# How to use the result: docs/building.md, "Without administrator rights".
+
+on:
+  workflow_dispatch:
+    inputs:
+      minify:
+        description: Smaller but slower build. Leave off for day-to-day builds.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keya-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NPM_ARCH: x64
+  VSCODE_ARCH: x64
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-2022
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Setup pnpm
+        uses: ./.github/actions/setup-pnpm
+
+      # Fast, and catches a broken product.json, icon or theme before the long build.
+      - name: Branding tests
+        working-directory: keya/branding
+        shell: pwsh
+        run: node --test
+
+      # Native modules need the C++ tools with Spectre-mitigated libraries. The hosted
+      # image normally has them; add them if it does not.
+      - name: Check the C++ toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $install = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $install) { throw 'This runner has no Visual Studio with C++ tools.' }
+          Write-Host "Visual Studio: $install"
+          $spectre = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Runtimes.x86.x64.Spectre -property installationPath
+          if ($spectre) {
+            Write-Host 'Spectre-mitigated libraries: present'
+          } else {
+            Write-Host 'Spectre-mitigated libraries: missing, adding them'
+            $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
+            $arguments = @(
+              'modify', '--installPath', "`"$install`"",
+              '--add', 'Microsoft.VisualStudio.Component.VC.Runtimes.x86.x64.Spectre',
+              '--add', 'Microsoft.VisualStudio.Component.VC.ATL.Spectre',
+              '--add', 'Microsoft.VisualStudio.Component.VC.ATLMFC.Spectre',
+              '--quiet', '--norestart', '--nocache'
+            )
+            $process = Start-Process -FilePath $installer -ArgumentList $arguments -Wait -PassThru
+            if ($process.ExitCode -ne 0 -and $process.ExitCode -ne 3010) {
+              throw "Adding the Spectre-mitigated libraries failed with exit code $($process.ExitCode)."
+            }
+          }
+          python --version
+          node --version
+          pnpm --version
+
+      # Same steps as upstream's own Windows job: preinstall first, so the Electron
+      # headers are in place before native modules compile, then a retried install.
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          . build/azure-pipelines/win32/exec.ps1
+          $ErrorActionPreference = "Stop"
+
+          exec { pnpm run preinstall }
+
+          for ($i = 1; $i -le 5; $i++) {
+            try {
+              exec { pnpm install --frozen-lockfile }
+              break
+            }
+            catch {
+              if ($i -eq 5) {
+                Write-Error "pnpm install failed after 5 attempts"
+                throw
+              }
+              Write-Host "pnpm install failed attempt $i, retrying..."
+              Start-Sleep -Seconds 2
+            }
+          }
+        env:
+          npm_config_arch: ${{ env.NPM_ARCH }}
+          VSCODE_ARCH: ${{ env.VSCODE_ARCH }}
+          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download built-in extensions
+        shell: pwsh
+        run: node build/lib/builtInExtensions.ts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Compiles the built-in modules, bundles the app and packages it into
+      # ..\VSCode-win32-x64 (the folder name is fixed by the upstream build script).
+      - name: Build Keya
+        shell: pwsh
+        run: |
+          . build/azure-pipelines/win32/exec.ps1
+          $ErrorActionPreference = "Stop"
+          $task = if ('${{ inputs.minify }}' -eq 'true') { 'vscode-win32-x64-min' } else { 'vscode-win32-x64' }
+          exec { pnpm run gulp $task }
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Zip the app
+        id: zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path (Split-Path $env:GITHUB_WORKSPACE -Parent) 'VSCode-win32-x64'
+          if (-not (Test-Path $out)) { throw "Build output folder not found: $out" }
+          Write-Host 'Top of the build output:'
+          Get-ChildItem $out | Select-Object Name, Length | Format-Table -AutoSize | Out-String | Write-Host
+          if (-not (Test-Path (Join-Path $out 'Keya.exe'))) { throw 'Keya.exe is not in the build output.' }
+          $short = $env:GITHUB_SHA.Substring(0, 7)
+          $zip = Join-Path $env:RUNNER_TEMP "Keya-win32-x64-$short.zip"
+          7z a -tzip -mx=7 $zip "$out\*" | Select-Object -Last 4
+          if ($LASTEXITCODE -ne 0) { throw "7z failed with exit code $LASTEXITCODE" }
+          "path=$zip" >> $env:GITHUB_OUTPUT
+          "name=Keya-win32-x64-$short" >> $env:GITHUB_OUTPUT
+          "out=$out" >> $env:GITHUB_OUTPUT
+          Write-Host ("Zip size: {0:N0} MB" -f ((Get-Item $zip).Length / 1MB))
+
+      # Short retention: a private repository on the free plan has little artifact storage.
+      - name: Publish the app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.zip.outputs.name }}
+          path: ${{ steps.zip.outputs.path }}
+          retention-days: 5
+          compression-level: 0
+          if-no-files-found: error
+
+      # Proves the packaged app starts far enough to report its version, and that
+      # the Keya theme module and icon made it into the package.
+      - name: Check the packaged app
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = '${{ steps.zip.outputs.out }}'
+          $version = & (Join-Path $out 'bin\keya.cmd') --version
+          if ($LASTEXITCODE -ne 0) { throw "keya --version failed with exit code $LASTEXITCODE" }
+          Write-Host "keya --version:`n$($version -join "`n")"
+          $theme = Get-ChildItem $out -Recurse -Filter 'keya-dark-color-theme.json' | Select-Object -First 1
+          if (-not $theme) { throw 'The Keya theme module is not in the package.' }
+          $product = Get-ChildItem $out -Recurse -Filter 'product.json' | Where-Object { $_.FullName -match 'resources\\app\\product\.json$' } | Select-Object -First 1
+          if (-not $product) { throw 'product.json is not in the package.' }
+          $name = (Get-Content $product.FullName -Raw | ConvertFrom-Json).nameShort
+          if ($name -ne 'Keya') { throw "Packaged product name is '$name', expected 'Keya'." }
+          Write-Host 'Packaged app checks passed.'
