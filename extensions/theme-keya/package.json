@@ -1,0 +1,31 @@
+{
+  "name": "theme-keya",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "1.0.0",
+  "publisher": "keya",
+  "license": "MIT",
+  "engines": {
+    "vscode": "*"
+  },
+  "categories": ["Themes"],
+  "contributes": {
+    "themes": [
+      {
+        "id": "Keya Dark",
+        "label": "%darkThemeLabel%",
+        "uiTheme": "vs-dark",
+        "path": "./themes/keya-dark-color-theme.json"
+      },
+      {
+        "id": "Keya Light",
+        "label": "%lightThemeLabel%",
+        "uiTheme": "vs",
+        "path": "./themes/keya-light-color-theme.json"
+      }
+    ],
+    "configurationDefaults": {
+      "chat.disableAIFeatures": true
+    }
+  }
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+	<!-- The Keya mark on its own, one flat color, no tile. Used where the app
+	     draws the logo in a single tone (the empty-editor watermark).
+	     build-icons.mjs sets the color and opacity of the group below. -->
+	<g fill="#000000" opacity="1">
+		<rect x="232" y="192" width="132" height="640" rx="66"/>
+		<path d="M406 512 C406 348 562 206 790 192 C776 388 626 512 406 512 Z"/>
+		<path d="M406 512 C626 512 776 636 790 832 C562 818 406 676 406 512 Z"/>
+	</g>
+</svg>

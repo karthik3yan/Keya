@@ -1,0 +1,17 @@
+{
+  "name": "keya-branding",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Source artwork and palettes for Keya, and the scripts that generate every icon and theme file from them.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "icons": "node build-icons.mjs",
+    "themes": "node build-themes.mjs",
+    "build": "node build-themes.mjs && node build-icons.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

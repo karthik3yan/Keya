@@ -1,40 +1,50 @@
 {
-	"nameShort": "Code - OSS",
-	"nameLong": "Code - OSS",
-	"applicationName": "code-oss",
-	"dataFolderName": ".vscode-oss",
-	"sharedDataFolderName": ".vscode-oss-shared",
-	"win32MutexName": "vscodeoss",
+	"nameShort": "Keya",
+	"nameLong": "Keya",
+	"applicationName": "keya",
+	"dataFolderName": ".keya-app",
+	"sharedDataFolderName": ".keya-app-shared",
+	"win32MutexName": "keya",
 	"licenseName": "MIT",
 	"licenseUrl": "https://github.com/microsoft/vscode/blob/main/LICENSE.txt",
 	"serverLicenseUrl": "https://github.com/microsoft/vscode/blob/main/LICENSE.txt",
 	"serverGreeting": [],
 	"serverLicense": [],
 	"serverLicensePrompt": "",
-	"serverApplicationName": "code-server-oss",
-	"serverDataFolderName": ".vscode-server-oss",
-	"tunnelApplicationName": "code-tunnel-oss",
-	"win32DirName": "Microsoft Code OSS",
-	"win32NameVersion": "Microsoft Code OSS",
-	"win32RegValueName": "CodeOSS",
-	"win32x64AppId": "{{D77B7E06-80BA-4137-BCF4-654B95CCEBC5}",
-	"win32arm64AppId": "{{D1ACE434-89C5-48D1-88D3-E2991DF85475}",
-	"win32x64UserAppId": "{{CC6B787D-37A0-49E8-AE24-8559A032BE0C}",
-	"win32arm64UserAppId": "{{3AEBF0C8-F733-4AD4-BADE-FDB816D53D7B}",
-	"win32AppUserModelId": "Microsoft.CodeOSS",
-	"win32ShellNameShort": "C&ode - OSS",
-	"win32TunnelServiceMutex": "vscodeoss-tunnelservice",
-	"win32TunnelMutex": "vscodeoss-tunnel",
-	"darwinBundleIdentifier": "com.visualstudio.code.oss",
-	"darwinProfileUUID": "47827DD9-4734-49A0-AF80-7E19B11495CC",
-	"darwinProfilePayloadUUID": "CF808BE7-53F3-46C6-A7E2-7EDB98A5E959",
-	"linuxDesktopName": "com.visualstudio.CodeOSS",
-	"linuxIconName": "code-oss",
+	"serverApplicationName": "keya-server",
+	"serverDataFolderName": ".keya-app-server",
+	"tunnelApplicationName": "keya-tunnel",
+	"win32DirName": "Keya",
+	"win32NameVersion": "Keya",
+	"win32RegValueName": "Keya",
+	"win32x64AppId": "{{90F45990-7891-418A-88D4-47187C5D8401}",
+	"win32arm64AppId": "{{96D84580-673B-4622-812F-8AF2414DE5AD}",
+	"win32x64UserAppId": "{{0F53A373-F6E1-4BF3-8625-CF05D3B267D6}",
+	"win32arm64UserAppId": "{{30D9BA31-A370-4A68-9C25-33B1C799DD59}",
+	"win32AppUserModelId": "Keya.Keya",
+	"win32ShellNameShort": "&Keya",
+	"win32TunnelServiceMutex": "keya-tunnelservice",
+	"win32TunnelMutex": "keya-tunnel",
+	"darwinBundleIdentifier": "app.keya.desktop",
+	"darwinProfileUUID": "CC928C70-D379-43AE-AE6B-ECEF268CB6F2",
+	"darwinProfilePayloadUUID": "E9A01A4E-1418-46B3-8A8D-64C91AA9C082",
+	"linuxDesktopName": "app.keya.desktop",
+	"linuxIconName": "keya",
 	"licenseFileName": "LICENSE.txt",
-	"reportIssueUrl": "https://github.com/microsoft/vscode/issues/new",
 	"nodejsArtifactFeed": "",
 	"electronArtifactFeed": "",
-	"urlProtocol": "code-oss",
+	"urlProtocol": "keya",
+	"extensionsGallery": {
+		"serviceUrl": "https://open-vsx.org/vscode/gallery",
+		"itemUrl": "https://open-vsx.org/vscode/item",
+		"extensionUrlTemplate": "https://open-vsx.org/vscode/gallery/{publisher}/{name}/latest",
+		"resourceUrlTemplate": "https://open-vsx.org/vscode/unpkg/{publisher}/{name}/{version}/{path}",
+		"controlUrl": "",
+		"nlsBaseUrl": ""
+	},
+	"linkProtectionTrustedDomains": [
+		"https://open-vsx.org"
+	],
 	"agentsTelemetryAppName": "agents",
 	"webviewContentExternalBaseUrlTemplate": "https://{{uuid}}.vscode-cdn.net/insider/ef65ac1ba57f57f2a3961bfe94aa20481caca4c6/out/vs/workbench/contrib/webview/browser/pre/",
 	"builtInExtensions": [
@@ -170,45 +180,15 @@
 	"onboardingKeymaps": [
 		{
 			"id": "vscode",
-			"label": "VS Code",
+			"label": "Keya",
 			"description": "Default keyboard mapping"
-		},
-		{
-			"id": "sublime",
-			"label": "Sublime Text",
-			"extensionId": "ms-vscode.sublime-keybindings",
-			"description": "Keyboard mapping from Sublime Text"
-		},
-		{
-			"id": "intellij",
-			"label": "IntelliJ / JetBrains",
-			"extensionId": "k--kato.intellij-idea-keybindings",
-			"description": "Keyboard mapping from IntelliJ IDEA"
-		},
-		{
-			"id": "vim",
-			"label": "Vim",
-			"extensionId": "vscodevim.vim",
-			"description": "Vim modal editing"
-		},
-		{
-			"id": "eclipse",
-			"label": "Eclipse",
-			"extensionId": "alphabotsec.vscode-eclipse-keybindings",
-			"description": "Keyboard mapping from Eclipse"
-		},
-		{
-			"id": "notepadpp",
-			"label": "Notepad++",
-			"extensionId": "ms-vscode.notepadplusplus-keybindings",
-			"description": "Keyboard mapping from Notepad++"
 		}
 	],
 	"onboardingThemes": [
 		{
-			"id": "dark-2026",
-			"label": "Dark 2026",
-			"themeId": "Dark 2026",
+			"id": "keya-dark",
+			"label": "Keya Dark",
+			"themeId": "Keya Dark",
 			"type": "dark"
 		},
 		{
@@ -224,9 +204,9 @@
 			"type": "dark"
 		},
 		{
-			"id": "light-2026",
-			"label": "Light 2026",
-			"themeId": "Light 2026",
+			"id": "keya-light",
+			"label": "Keya Light",
+			"themeId": "Keya Light",
 			"type": "light"
 		},
 		{
@@ -245,6 +225,5 @@
 	"builtInExtensionsEnabledWithAutoUpdates": [
 		"GitHub.copilot-chat"
 	],
-	"sessionsWindowAllowedExtensions": [],
-	"voiceWsUrl": "wss://falcon-caas.mai.microsoft.com/voice-code/api/v1/realtime/voice"
+	"sessionsWindowAllowedExtensions": []
 }
