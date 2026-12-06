@@ -243,7 +243,8 @@ jobs:
             Write-Host "::error title=$Title::$text"
           }
           $all = Get-Content $log
-          $errors = $all | Select-String -Pattern 'error|ERR!|ERR_|failed|fatal|cannot find|not found|MSB\d{4}|gyp ' | Select-Object -Last 45 | ForEach-Object { $_.Line }
+          # "with 0 errors" is a success line; leave those out.
+          $errors = $all | Where-Object { $_ -notmatch '\b0 errors\b' } | Select-String -Pattern 'error|ERR!|ERR_|failed|fatal|cannot find|not found|MSB\d{4}|gyp ' | Select-Object -Last 45 | ForEach-Object { $_.Line }
           Send-Note 'Keya build - lines that mention an error' $errors
           Send-Note 'Keya build - last lines of output' ($all | Select-Object -Last 45)
           Write-Host "Log lines in total: $($all.Count)"

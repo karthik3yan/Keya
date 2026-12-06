@@ -26,13 +26,14 @@ Where B0 stands (2026-12-06):
 | Keya Dark and Keya Light themes, set as defaults | Done, tested for contrast. Not yet seen in the running app. |
 | Upstream's own AI features off by default | Setting is in place. Not yet seen in the running app. |
 | Build shell with the pinned Node and pnpm | Done, verified |
-| Keya starts | **Blocked on this machine**: no C++ build tools, and no administrator rights to install them. The way round is a cloud build that produces a run-anywhere zip (docs/building.md, way A). The workflow and launcher are written; they have not run yet because the repository is not on a hosting service. |
+| Keya builds | Done in the cloud (docs/building.md, way A). Build `keya-build-2` compiled and packaged Keya for Windows x64 in about 12 minutes; the packaged app reported its version and carries the Keya name and theme module. This machine cannot compile: no C++ build tools, and no administrator rights to install them. |
+| Keya starts | Not yet. The zip from that build has not been downloaded and started on this machine, and the launcher `run-keya.ps1` has not run against a real build. |
 | Default layout (Chat on the side opposite the explorer) | Part of B1, with the Chat view itself |
 | Interface strings that still spell out the upstream name | Not started. See docs/upstream.md. |
 
 "Done" above means the files are in place and the file-level tests pass.
-Nothing has been compiled or run, so B0 is not finished until Keya has
-been started once and looked at.
+Keya has been compiled, but its window has not been opened yet, so B0 is
+not finished until Keya has been started once and looked at.
 
 Contents
 

@@ -24,8 +24,8 @@ installing anything.
 3. You download the zip, unzip it into `.build\keya\app`, and start it
    with `.\keya\scripts\run-keya.ps1`.
 
-Neither the workflow nor the launcher has been run against a real build
-yet. Expect the first cloud build to need a fix or two.
+The workflow works: a build takes about 12 minutes and the zip is about
+350 MB. The launcher has not been run against a real build yet.
 
 ### One-time setup
 
