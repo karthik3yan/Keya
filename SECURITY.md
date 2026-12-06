@@ -1,14 +1,19 @@
-<!-- BEGIN MICROSOFT SECURITY.MD V1.0.0 BLOCK -->
+# Security
 
-## Security
+Keya is in early development and has no released version yet.
 
-Microsoft takes the security of our software products and services seriously, which
-includes all source code repositories in our GitHub organizations.
+## Reporting a problem
 
-**Please do not report security vulnerabilities through public GitHub issues.**
+Please do not open a public issue for a security problem.
 
-For security reporting information, locations, contact information, and policies,
-please review the latest guidance for Microsoft repositories at
-[https://aka.ms/SECURITY.md](https://aka.ms/SECURITY.md).
+Use this repository's **Security** tab and choose **Report a
+vulnerability**. That sends a private report to the maintainers.
 
-<!-- END MICROSOFT SECURITY.MD BLOCK -->
+Please include what you did, what happened, and the Keya commit or build
+you used.
+
+## Keya and its upstream
+
+Keya's desktop app is a fork of Code OSS. Report problems in Keya here,
+not to the upstream project: its maintainers do not build or support Keya.
+If a problem also exists in upstream, we will pass it on.
