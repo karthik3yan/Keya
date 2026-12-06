@@ -7,7 +7,11 @@
 # or has a different version, it is downloaded from nodejs.org and its
 # checksum is verified.
 
+# This script is dot-sourced, so it runs in your session. Remember your error
+# setting and put it back at the end, whatever happens.
+$keyaSavedErrorAction = $ErrorActionPreference
 $ErrorActionPreference = 'Stop'
+try {
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $want = (Get-Content (Join-Path $repo '.nvmrc') -Raw).Trim()
 $toolsDir = Join-Path $repo '.build\keya'
@@ -46,3 +50,7 @@ if ($have -ne $want) {
 $parts = $env:Path -split ';' | Where-Object { $_ -and ($_ -ne $nodeDir) }
 $env:Path = (@($nodeDir) + $parts) -join ';'
 Write-Host "Keya build shell: Node $(node --version) from $nodeDir"
+} finally {
+	$ErrorActionPreference = $keyaSavedErrorAction
+	Remove-Variable keyaSavedErrorAction -ErrorAction SilentlyContinue
+}

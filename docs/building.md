@@ -40,8 +40,14 @@ yet. Expect the first cloud build to need a fix or two.
 
 ### Each build
 
-1. On GitHub: **Actions** > **Keya build (Windows)** > **Run workflow**.
-   It starts only when you ask, never on its own.
+1. Start the build. It never starts on an ordinary push. Either:
+   - on GitHub: **Actions** > **Keya build (Windows)** > **Run workflow**,
+     or
+   - push a tag whose name starts with `keya-build-`:
+     `git tag keya-build-7; git push origin keya-build-7`
+
+   If a build fails, the run page shows the reason as error notes at the
+   top, so the full log rarely needs opening.
 2. When it finishes, open the run and download the artifact
    `Keya-win32-x64-<commit>`.
 3. Unzip it. Inside is `Keya-win32-x64-<commit>.zip`; unzip that into
